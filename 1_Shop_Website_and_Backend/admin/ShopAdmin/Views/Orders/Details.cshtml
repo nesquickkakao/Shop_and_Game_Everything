@@ -1,0 +1,69 @@
+@model OrderDto
+@{
+    ViewData["Title"] = "Order #" + Model.Id;
+    var next = new List<(string Status, string Label, string Css)>();
+    if (Model.Status == "Paid") next.Add(("Shipped", "Mark as shipped", "primary"));
+    if (Model.Status == "Shipped") next.Add(("Delivered", "Mark as delivered", "success"));
+    if (Model.Status is "Paid" or "Pending") next.Add(("Cancelled", "Cancel order", "outline-danger"));
+}
+<a asp-action="Index" class="small">&larr; All orders</a>
+<div class="d-flex justify-content-between align-items-center my-2">
+    <h1 class="h3 mb-0">Order #@Model.Id <span class="badge text-bg-@Helpers.StatusBadge(Model.Status) fs-6">@Model.Status</span></h1>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <table class="table mb-0 align-middle">
+                <thead class="table-light"><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr></thead>
+                <tbody>
+                @foreach (var i in Model.Items)
+                {
+                    <tr><td>@i.ProductName</td><td class="text-end">@i.Quantity</td><td class="text-end">@i.UnitPrice.ToString("C")</td><td class="text-end">@i.LineTotal.ToString("C")</td></tr>
+                }
+                </tbody>
+                <tfoot>
+                    @if (Model.DiscountAmount > 0) { <tr><td colspan="3" class="text-end text-muted">Reward discount</td><td class="text-end">−@Model.DiscountAmount.ToString("C")</td></tr> }
+                    <tr><th colspan="3" class="text-end">Total paid</th><th class="text-end">@Model.TotalAmount.ToString("C")</th></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-body shadow-sm mb-3">
+            <div class="small text-muted">Customer</div><div class="fw-semibold">@Model.UserFullName <span class="text-muted small">(user #@Model.UserId)</span></div>
+            <div class="small text-muted mt-2">Ordered</div><div>@Model.OrderDate.ToLocalTime().ToString("f")</div>
+            <div class="small text-muted mt-2">Ship to</div><div>@(string.IsNullOrWhiteSpace(Model.ShippingAddress) ? "(no address given)" : Model.ShippingAddress)</div>
+            <div class="small text-muted mt-2">Payment</div>
+            @if (Model.PaymentMethod == "Cash")
+            {
+                <div>Cash - customer hands over <strong>@(Model.CashGiven?.ToString("C"))</strong></div>
+                <div class="fw-semibold text-success">Change to give back: @((Model.ChangeDue ?? 0).ToString("C"))</div>
+            }
+            else if (Model.PaymentMethod == "Card")
+            {
+                <div>Card - @Model.CardBrand •••• @Model.CardLast4</div>
+            }
+            else { <div>@Model.PaymentMethod (shop balance)</div> }
+            @if (Model.CoinsGranted > 0) { <div class="small text-muted mt-2">Coins</div><div>+@Model.CoinsGranted coins credited to the customer</div> }
+            <div class="small text-muted mt-2">Points</div><div>+@Model.PointsEarned earned@(Model.PointsUsed > 0 ? $", {Model.PointsUsed} spent on a reward" : "")</div>
+        </div>
+        <div class="card card-body shadow-sm">
+            <div class="fw-semibold mb-2">Change status</div>
+            @if (next.Count == 0)
+            {
+                <div class="text-muted small">@Model.Status orders cannot be changed any more.</div>
+            }
+            else
+            {
+                @foreach (var (status, label, css) in next)
+                {
+                    <form asp-action="SetStatus" method="post" class="mb-2" onsubmit="@(status == "Cancelled" ? "return confirm('Cancel this order? Stock, money and points are given back.');" : "return true;")">
+                        <input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="status" value="@status" />
+                        <button class="btn btn-@css w-100">@label</button>
+                    </form>
+                }
+                @if (Model.Status is "Paid" or "Pending") { <div class="small text-muted">Cancelling gives the stock back and takes the earned points and coins back. Balance payments are refunded automatically; for cash or card hand the money back / refund the card yourself.</div> }
+            }
+        </div>
+    </div>
+</div>

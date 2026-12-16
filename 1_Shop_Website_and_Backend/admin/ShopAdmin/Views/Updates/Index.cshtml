@@ -1,0 +1,29 @@
+@model List<SiteUpdateDto>
+@{
+    ViewData["Title"] = "Site updates";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Site updates</h1>
+    <a class="btn btn-primary" asp-action="Create">+ New update</a>
+</div>
+<p class="text-muted small">These posts appear on the shop's public <strong>Updates</strong> page (newest first).</p>
+@foreach (var u in Model)
+{
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h2 class="h5">@u.Title</h2>
+                <span class="text-muted small">@u.CreatedAt.ToLocalTime().ToString("d")</span>
+            </div>
+            <p class="mb-2" style="white-space:pre-wrap">@u.Body</p>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted small">@(u.AuthorName ?? "") @(u.UpdatedAt != null ? "· edited " + u.UpdatedAt.Value.ToLocalTime().ToString("d") : "")</span>
+                <span>
+                    <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@u.Id">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@u.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this update from the web site?');"><button class="btn btn-outline-danger btn-sm">Delete</button></form>
+                </span>
+            </div>
+        </div>
+    </div>
+}
+@if (Model.Count == 0) { <div class="card card-body text-center text-muted">No updates yet. Post the first one!</div> }

@@ -1,0 +1,101 @@
+@model ProductForm
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add product" : "Edit product";
+    var product = ViewBag.Product as ProductDto;
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div class="row">
+<div class="col-lg-8">
+<form method="post" enctype="multipart/form-data" class="card card-body shadow-sm">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+    <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="3" class="form-control"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="Price" class="form-label"></label><div class="input-group"><span class="input-group-text">$</span><input asp-for="Price" type="number" step="0.01" min="0" max="1000000" class="form-control" /></div><span asp-validation-for="Price" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="Stock" class="form-label"></label><input asp-for="Stock" type="number" min="0" class="form-control" /><span asp-validation-for="Stock" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="MinStock" class="form-label"></label><input asp-for="MinStock" type="number" min="0" class="form-control" /><div class="form-text">Shown in "low stock" at or below this number.</div></div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label asp-for="CategoryId" class="form-label"></label><select asp-for="CategoryId" asp-items="(List<SelectListItem>)ViewBag.Categories" class="form-select"></select></div>
+        <div class="col-md-6 mb-3"><label asp-for="Status" class="form-label"></label><select asp-for="Status" asp-items="(List<SelectListItem>)ViewBag.Statuses" class="form-select"></select></div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label asp-for="Type" class="form-label"></label><select asp-for="Type" asp-items="(List<SelectListItem>)ViewBag.Types" class="form-select" id="typeSel"></select></div>
+        <div class="col-md-6 mb-3" id="pointsBox"><label asp-for="GamePointsAmount" class="form-label"></label><input asp-for="GamePointsAmount" type="number" min="1" class="form-control" /><div class="form-text">For type "Game points" only: the points the customer receives in the game (to spend at the fox merchant) for each piece bought.</div></div>
+        <div class="col-md-6 mb-3" id="coinBox"><label asp-for="CoinAmount" class="form-label"></label><input asp-for="CoinAmount" type="number" min="0" class="form-control" /><div class="form-text">For type "Game currency" only: the coins a customer receives per piece (a coin pack). The shop's Game page lists these packs.</div></div>
+    </div>
+    @if (isNew)
+    {
+        <div class="mb-3">
+            <label class="form-label">Pictures <span class="text-muted fw-normal">(optional, you can add more later)</span></label>
+            <input type="file" name="images" multiple accept="image/jpeg,image/png,image/gif,image/webp" class="form-control" />
+            <div class="form-text">JPEG, PNG, GIF or WebP, up to 5 MB each, up to 8 per product. The first one becomes the main picture.</div>
+        </div>
+    }
+    <div class="d-flex gap-2"><button class="btn btn-primary">Save</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+</form>
+@if (product != null)
+{
+    var imgs = product.Images ?? new List<ProductImageDto>();
+    <div class="card card-body shadow-sm mt-3" id="pictures">
+        <h2 class="h5">Pictures <span class="text-muted fs-6">(@imgs.Count of 8)</span></h2>
+        <p class="text-muted small">Customers see the main picture in the shop and all pictures on the product page.</p>
+        @if (imgs.Count == 0)
+        {
+            <div class="text-muted mb-3">No pictures yet. The shop shows a drawn icon for this product until you add one.</div>
+        }
+        else
+        {
+            <div class="row g-3 mb-3">
+            @foreach (var im in imgs)
+            {
+                <div class="col-6 col-md-4">
+                    <div class="pic-card @(im.IsMain ? "pic-main" : "")">
+                        <img src="@Helpers.ImageSrc(im.Url)" alt="Picture @im.Id of @product.Name" loading="lazy" />
+                        @if (im.IsMain) { <span class="badge text-bg-primary pic-tag">Main</span> }
+                        <div class="d-flex gap-1 p-2 justify-content-center">
+                            @if (!im.IsMain)
+                            {
+                                <form asp-action="MakeMainImage" method="post" class="d-inline"><input type="hidden" name="id" value="@product.Id" /><input type="hidden" name="imageId" value="@im.Id" /><button class="btn btn-outline-secondary btn-sm">Make main</button></form>
+                            }
+                            <form asp-action="DeleteImage" method="post" class="d-inline" onsubmit="return confirm('Delete this picture?');"><input type="hidden" name="id" value="@product.Id" /><input type="hidden" name="imageId" value="@im.Id" /><button class="btn btn-outline-danger btn-sm">Delete</button></form>
+                        </div>
+                    </div>
+                </div>
+            }
+            </div>
+        }
+        @if (imgs.Count < 8)
+        {
+            <form asp-action="UploadImages" method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-end">
+                <input type="hidden" name="id" value="@product.Id" />
+                <div class="flex-grow-1">
+                    <label class="form-label">Add pictures</label>
+                    <input type="file" name="images" multiple required accept="image/jpeg,image/png,image/gif,image/webp" class="form-control" />
+                </div>
+                <button class="btn btn-primary">Upload</button>
+            </form>
+            <div class="form-text">JPEG, PNG, GIF or WebP, up to 5 MB each.</div>
+        }
+        else { <div class="text-muted small">This product has the maximum of 8 pictures. Delete one to add another.</div> }
+    </div>
+}
+</div>
+@if (product != null)
+{
+    <div class="col-lg-4 mt-3 mt-lg-0"><div class="card card-body shadow-sm small text-muted">
+        <div>Product #@product.Id</div><div>Created: @product.CreatedAt.ToLocalTime().ToString("g")</div>
+        <div>Last changed: @(product.UpdatedAt?.ToLocalTime().ToString("g") ?? "never")</div>
+        <div class="mt-2">Prices of past orders do not change when you change the price here.</div>
+    </div></div>
+}
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const t = document.getElementById('typeSel'), box = document.getElementById('coinBox'), pbox = document.getElementById('pointsBox');
+        function sync() { box.style.display = t.value === 'GameCurrency' ? '' : 'none'; pbox.style.display = t.value === 'GamePoints' ? '' : 'none'; }
+        t.addEventListener('change', sync); sync();
+    </script>
+}

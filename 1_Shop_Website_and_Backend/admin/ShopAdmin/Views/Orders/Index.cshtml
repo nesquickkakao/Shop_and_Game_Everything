@@ -1,0 +1,38 @@
+@model List<OrderDto>
+@{
+    ViewData["Title"] = "Orders";
+    string cur = ViewBag.Status;
+    var statuses = new[] { "all", "Paid", "Shipped", "Delivered", "Cancelled", "Pending" };
+}
+<h1 class="h3 mb-3">Orders <span class="text-muted fs-6">(@Model.Count of @ViewBag.AllCount)</span></h1>
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+    <ul class="nav nav-pills me-2">
+        @foreach (var s in statuses)
+        {
+            <li class="nav-item"><a class="nav-link py-1 @(cur == s ? "active" : "")" asp-action="Index" asp-route-status="@s" asp-route-q="@ViewBag.Q">@(s == "all" ? "All" : s)</a></li>
+        }
+    </ul>
+    <input type="hidden" name="status" value="@cur" />
+    <input name="q" value="@ViewBag.Q" class="form-control" style="max-width:240px" placeholder="Customer name or order #" />
+    <button class="btn btn-dark">Search</button>
+</form>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>#</th><th>Date</th><th>Customer</th><th>Items</th><th>Status</th><th class="text-end">Total</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>@o.Id</td><td>@o.OrderDate.ToLocalTime().ToString("g")</td><td>@o.UserFullName</td>
+                <td>@o.Items.Sum(i => i.Quantity)</td>
+                <td><span class="badge text-bg-@Helpers.StatusBadge(o.Status)">@o.Status</span></td>
+                <td class="text-end">@o.TotalAmount.ToString("C")</td>
+                <td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@o.Id">Open</a></td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="7" class="text-center text-muted py-4">No orders.</td></tr> }
+        </tbody>
+    </table>
+    </div>
+</div>

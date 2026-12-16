@@ -1,0 +1,12 @@
+@model SiteUpdateForm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "New update" : "Edit update";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="post" class="card card-body shadow-sm" style="max-width:720px">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+    <div class="mb-3"><label asp-for="Body" class="form-label">Text</label><textarea asp-for="Body" rows="8" class="form-control"></textarea><div class="form-text">Line breaks are kept. Up to 4000 characters.</div><span asp-validation-for="Body" class="text-danger small"></span></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary">@(Model.Id == 0 ? "Publish" : "Save")</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

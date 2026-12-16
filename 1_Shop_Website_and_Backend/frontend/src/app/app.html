@@ -1,0 +1,90 @@
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a routerLink="/" class="brand" aria-label="Shop, home">
+      <span class="logo"><app-icon name="bag" [size]="20" /></span>
+      <span class="wordmark">Shop</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/shop" routerLinkActive="active">Shop</a>
+      <a routerLink="/game" routerLinkActive="active">Game</a>
+      <a routerLink="/updates" routerLinkActive="active">Updates</a>
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/orders" routerLinkActive="active">Orders</a>
+        <a routerLink="/rewards" routerLinkActive="active">Rewards</a>
+      }
+    </nav>
+
+    <div class="actions">
+      <button class="icon-btn" (click)="theme.toggle()"
+              [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+              [title]="theme.theme() === 'dark' ? 'Light mode' : 'Dark mode'">
+        <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="19" />
+      </button>
+
+      @if (auth.session(); as s) {
+        <a routerLink="/cart" class="icon-btn cart-btn" aria-label="Cart" title="Cart">
+          <app-icon name="cart" [size]="19" />
+          @if (cart.count() > 0) { <span class="badge-count">{{ cart.count() }}</span> }
+        </a>
+        <a routerLink="/settings" class="chip" title="Your balance (card payments are taken from it)" data-test="balance-chip">
+          <strong><app-icon name="cash" [size]="15" /> {{ auth.balance().toFixed(2) }}</strong>
+        </a>
+        <a routerLink="/game" class="chip" title="Your special coins">
+          <span class="chip-name">{{ s.fullName }}</span>
+          <strong><app-icon name="coin" [size]="15" /> {{ auth.coins() }}</strong>
+        </a>
+        <a routerLink="/settings" class="icon-btn settings-btn" aria-label="Settings" title="Settings (card, profile)">
+          <app-icon name="sliders" [size]="19" />
+        </a>
+        <button class="btn btn-ghost btn-sm" (click)="auth.logout()">Log out</button>
+      } @else {
+        <a routerLink="/login" class="btn btn-ghost btn-sm">Log in</a>
+        <a routerLink="/register" class="btn btn-primary btn-sm">Sign up</a>
+      }
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container page">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container foot-grid">
+    <div>
+      <div class="brand small-brand"><span class="logo"><app-icon name="bag" [size]="16" /></span><span class="wordmark">Shop</span></div>
+      <p class="muted">A shop for everyday things, and the home of our game. Pay with cash or card, earn points on every order.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <a routerLink="/shop">The shop</a>
+      <a routerLink="/game">Our game</a>
+      <a routerLink="/updates">Updates</a>
+    </div>
+    <div>
+      <h4>Your account</h4>
+      <a routerLink="/orders">Orders</a>
+      <a routerLink="/rewards">Rewards</a>
+      <a routerLink="/settings">Settings</a>
+    </div>
+    <div>
+      <h4>Say hello</h4>
+      <a routerLink="/contact">Contact us</a>
+      <span class="muted small">We read every message.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toasts" aria-live="polite">
+  @for (t of toast.toasts(); track t.id) {
+    <div class="toast" [class]="'toast ' + t.type" (click)="toast.dismiss(t.id)">
+      <app-icon [name]="t.type === 'success' ? 'check' : t.type === 'error' ? 'shield' : 'chat'" [size]="18" />
+      <span>{{ t.text }}</span>
+    </div>
+  }
+</div>

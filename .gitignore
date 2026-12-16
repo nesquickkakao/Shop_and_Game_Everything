@@ -1,0 +1,47 @@
+# ---------- build output and caches (rebuilt automatically) ----------
+bin/
+obj/
+node_modules/
+.angular/
+/1_Shop_Website_and_Backend/frontend/dist/
+.vs/
+*.user
+*.suo
+TestResults/
+npm-debug.log*
+
+# ---------- Unity (generated folders) ----------
+[Ll]ibrary/
+[Tt]emp/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+*.csproj
+*.sln
+!/1_Shop_Website_and_Backend/**/*.csproj
+!/1_Shop_Website_and_Backend/**/*.sln
+*.pidb.meta
+
+# ---------- private / local only: do NOT upload ----------
+*.bak
+ADMIN_LOGIN_DETAILS.txt
+appsettings.Local.json
+secrets.json
+.env
+*.env
+server.txt
+
+# ---------- big or licensed files kept on your PC only ----------
+3_Game_Built_Windows/
+5_Downloaded_Assets/
+
+# ---------- editors and system ----------
+.idea/
+.vscode/
+*.swp
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store

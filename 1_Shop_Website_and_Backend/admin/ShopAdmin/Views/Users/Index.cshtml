@@ -1,0 +1,55 @@
+@model List<UserDto>
+@{
+    ViewData["Title"] = "Staff & users";
+    var all = (List<UserDto>)ViewBag.All;
+    string cur = ViewBag.Role;
+    int me = ViewBag.Me;
+    var roles = new[] { "all", "Admin", "Manager", "Customer" };
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Staff &amp; users</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Create" asp-route-role="Manager">+ Add employee</a>
+        <a class="btn btn-outline-primary" asp-action="Create" asp-route-role="Admin">+ Add admin</a>
+    </div>
+</div>
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+    <ul class="nav nav-pills me-2">
+        @foreach (var r in roles)
+        {
+            int n = r == "all" ? all.Count : all.Count(u => u.Role == r);
+            <li class="nav-item"><a class="nav-link py-1 @(cur == r ? "active" : "")" asp-action="Index" asp-route-role="@r" asp-route-q="@ViewBag.Q">@(r == "all" ? "All" : r + "s") (@n)</a></li>
+        }
+    </ul>
+    <input type="hidden" name="role" value="@cur" />
+    <input name="q" value="@ViewBag.Q" class="form-control" style="max-width:240px" placeholder="Name or e-mail" />
+    <button class="btn btn-dark">Search</button>
+</form>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Name</th><th>E-mail</th><th>Role</th><th class="text-end">Coins</th><th>Created</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@u.FullName @if (u.Id == me) { <span class="badge text-bg-light border">you</span> }</td>
+                <td>@u.Email <span class="text-muted small">(@u.Username)</span></td>
+                <td><span class="badge text-bg-@Helpers.RoleBadge(u.Role)">@u.Role</span></td>
+                <td class="text-end">@u.CoinBalance</td>
+                <td class="text-muted small">@u.CreatedAt.ToLocalTime().ToString("d")</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@u.Id">Edit</a>
+                    @if (u.Id != me)
+                    {
+                        <form asp-action="Delete" asp-route-id="@u.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this account? This cannot be undone.');"><button class="btn btn-outline-danger btn-sm">Delete</button></form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">No accounts match.</td></tr> }
+        </tbody>
+    </table>
+    </div>
+</div>
+<p class="text-muted small mt-2">Accounts that have placed orders cannot be deleted (orders are accounting records). You cannot delete yourself or change your own role.</p>

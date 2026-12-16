@@ -1,0 +1,68 @@
+.skip { position: absolute; left: -999px; top: 0; background: var(--primary); color: var(--on-primary); padding: .5rem 1rem; z-index: 100; border-radius: 0 0 10px 0; }
+.skip:focus { left: 0; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner { display: flex; align-items: center; gap: 1rem; min-height: 66px; flex-wrap: wrap; padding-block: .45rem; }
+.brand { display: flex; gap: .55rem; align-items: center; color: var(--text); text-decoration: none; }
+.brand:hover { color: var(--text); }
+.logo {
+  width: 36px; height: 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--gold)));
+  color: var(--on-primary); box-shadow: 0 4px 10px color-mix(in srgb, var(--primary) 35%, transparent); transform: rotate(-6deg);
+}
+.wordmark { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -.02em; }
+.nav { display: flex; gap: .15rem; flex: 1; flex-wrap: wrap; }
+.nav a { color: var(--muted); text-decoration: none; padding: .4rem .85rem; border-radius: 999px; font-weight: 600; font-size: .95rem; }
+.nav a:hover { background: var(--hover); color: var(--text); }
+.nav a.active { color: var(--primary); background: var(--primary-soft); }
+.actions { display: flex; align-items: center; gap: .5rem; }
+.icon-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--border);
+  background: var(--surface); cursor: pointer; text-decoration: none; color: var(--text); transition: background .15s, transform .15s;
+}
+.icon-btn:hover { background: var(--hover); color: var(--text); transform: translateY(-1px); }
+.badge-count {
+  position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 10px; background: var(--primary); color: var(--on-primary); font-size: .72rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; border: 2px solid var(--surface);
+}
+.chip {
+  display: flex; flex-direction: column; line-height: 1.15; padding: .3rem .85rem; border-radius: 14px;
+  background: var(--gold-soft); color: var(--text); text-decoration: none; font-size: .85rem;
+}
+.chip:hover { color: var(--text); filter: brightness(.97); }
+.chip strong { display: inline-flex; align-items: center; gap: .3rem; color: color-mix(in srgb, var(--gold) 80%, var(--text)); }
+.chip-name { color: var(--muted); max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.page { padding-block: 2rem 4rem; min-height: 70vh; }
+
+.site-footer { border-top: 1px solid var(--border); background: var(--bg-2); padding-block: 2.5rem; margin-top: 2rem; }
+.foot-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 2rem; }
+.foot-grid h4 { margin: 0 0 .6rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.foot-grid a { display: block; color: var(--text); text-decoration: none; margin-bottom: .35rem; }
+.foot-grid a:hover { color: var(--primary); }
+.foot-grid .small { font-size: .85rem; }
+.small-brand { margin-bottom: .6rem; }
+.small-brand .logo { width: 28px; height: 28px; border-radius: 9px; }
+.small-brand .wordmark { font-size: 1.2rem; }
+
+.toasts { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: .5rem; z-index: 50; max-width: min(400px, 92vw); }
+.toast {
+  display: flex; gap: .6rem; align-items: flex-start; padding: .8rem 1.05rem; border-radius: 14px; color: #fff; background: #3d322b;
+  box-shadow: var(--shadow); cursor: pointer; animation: rise .3s ease both;
+}
+.toast app-icon { margin-top: 2px; }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+:root[data-theme='dark'] .toast.success, :root[data-theme='dark'] .toast.error { color: #0d1410; }
+
+@media (max-width: 760px) {
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .nav { order: 3; flex-basis: 100%; }
+  .chip-name { display: none; }
+}

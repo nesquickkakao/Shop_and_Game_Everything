@@ -1,0 +1,30 @@
+@model List<RewardDto>
+@{
+    ViewData["Title"] = "Rewards";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Loyalty rewards</h1>
+    <a class="btn btn-primary" asp-action="Create">+ Add reward</a>
+</div>
+<p class="text-muted small">Customers earn 1 point for every full $5 paid and can spend points here. Only <strong>Discount</strong> rewards change the price at checkout today.</p>
+<div class="card shadow-sm">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Name</th><th>Type</th><th class="text-end">Points</th><th class="text-end">Value</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.OrderBy(x => x.PointsCost))
+        {
+            <tr class="@(r.IsActive ? "" : "table-secondary")">
+                <td class="fw-semibold">@r.Name<div class="small text-muted fw-normal">@r.Description</div></td>
+                <td>@r.RewardType</td><td class="text-end">@r.PointsCost</td>
+                <td class="text-end">@(r.RewardType == "Discount" ? r.Value.ToString("C") + " off" : "-")</td>
+                <td><span class="badge text-bg-@(r.IsActive ? "success" : "secondary")">@(r.IsActive ? "Active" : "Off")</span></td>
+                <td class="text-end text-nowrap">
+                    <form asp-action="Toggle" asp-route-id="@r.Id" method="post" class="d-inline"><button class="btn btn-outline-secondary btn-sm">@(r.IsActive ? "Switch off" : "Switch on")</button></form>
+                    <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@r.Id">Edit</a>
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">No rewards yet.</td></tr> }
+        </tbody>
+    </table>
+</div>

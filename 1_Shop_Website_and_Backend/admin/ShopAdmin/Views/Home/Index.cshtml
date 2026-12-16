@@ -1,0 +1,69 @@
+﻿@model DashboardVm
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<h1 class="h3 mb-4">Dashboard</h1>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-warning">Some data could not be loaded: @Model.Error</div>
+}
+
+@if (Model.UnreadMessages > 0)
+{
+    <div class="alert alert-info">You have <strong>@Model.UnreadMessages</strong> unread message@(Model.UnreadMessages == 1 ? "" : "s") from the Contact page. <a asp-controller="Messages" asp-action="Index" asp-route-filter="unread">Open the inbox</a></div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Active products</div><div class="fs-2 fw-bold">@Model.ActiveProducts</div><div class="small text-muted">@Model.HiddenProducts hidden</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card shadow-sm h-100 @(Model.LowStock.Count > 0 ? "border-warning" : "")"><div class="card-body"><div class="text-muted small">Low stock</div><div class="fs-2 fw-bold">@Model.LowStock.Count</div><a asp-controller="Products" asp-action="Index" asp-route-lowStock="true" class="small">View list</a></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Orders</div><div class="fs-2 fw-bold">@Model.OrdersByStatus.Values.Sum()</div><div class="small text-muted">@(Model.OrdersByStatus.GetValueOrDefault("Paid")) waiting to be shipped</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Revenue (not cancelled)</div><div class="fs-2 fw-bold">@Model.Revenue.ToString("C")</div>@if (Model.UserCount != null){<div class="small text-muted">@Model.UserCount accounts</div>}</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Needs restocking</div>
+            @if (Model.LowStock.Count == 0)
+            {
+                <div class="card-body text-muted">All products are above their minimum stock level.</div>
+            }
+            else
+            {
+                <table class="table table-sm mb-0 align-middle">
+                    <thead><tr><th>Product</th><th class="text-end">Stock</th><th class="text-end">Min</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.LowStock)
+                    {
+                        <tr><td>@p.Name</td><td class="text-end @(p.Stock == 0 ? "text-danger fw-bold" : "")">@p.Stock</td><td class="text-end">@p.MinStock</td>
+                            <td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-controller="Products" asp-action="Edit" asp-route-id="@p.Id">Edit</a></td></tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">Latest orders <a asp-controller="Orders" asp-action="Index" class="small fw-normal">All orders</a></div>
+            @if (Model.RecentOrders.Count == 0)
+            {
+                <div class="card-body text-muted">No orders yet.</div>
+            }
+            else
+            {
+                <table class="table table-sm mb-0 align-middle">
+                    <thead><tr><th>#</th><th>Customer</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                    @foreach (var o in Model.RecentOrders)
+                    {
+                        <tr><td><a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id">@o.Id</a></td><td>@o.UserFullName</td>
+                            <td><span class="badge text-bg-@Helpers.StatusBadge(o.Status)">@o.Status</span></td><td class="text-end">@o.TotalAmount.ToString("C")</td></tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

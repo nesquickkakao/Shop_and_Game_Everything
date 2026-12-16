@@ -1,0 +1,15 @@
+@model CreateUserForm
+@{
+    ViewData["Title"] = "Add staff account";
+}
+<h1 class="h3 mb-3">Add an employee or admin</h1>
+<form method="post" class="card card-body shadow-sm" style="max-width:560px">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger small"></span></div>
+    <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="off" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+    <div class="mb-3"><label asp-for="Username" class="form-label"></label><input asp-for="Username" class="form-control" autocomplete="off" /><div class="form-text">Used to log in to the shop and the game. Made from the e-mail address when left empty.</div><span asp-validation-for="Username" class="text-danger small"></span></div>
+    <div class="mb-3"><label asp-for="Password" class="form-label">Start password</label><input asp-for="Password" class="form-control" autocomplete="new-password" /><div class="form-text">At least 8 characters. Tell the person to keep it private.</div><span asp-validation-for="Password" class="text-danger small"></span></div>
+    <div class="mb-3"><label asp-for="Role" class="form-label"></label><select asp-for="Role" asp-items="(List<SelectListItem>)ViewBag.Roles" class="form-select"></select></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary">Create account</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

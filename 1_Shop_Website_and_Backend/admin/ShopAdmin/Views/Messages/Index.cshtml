@@ -1,0 +1,37 @@
+@model List<ContactMessageDto>
+@{
+    ViewData["Title"] = "Messages";
+    string cur = ViewBag.Filter;
+    string ret = Context.Request.Path + Context.Request.QueryString;
+}
+<h1 class="h3 mb-3">Messages <span class="text-muted fs-6">from the "Contact us" page</span></h1>
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link py-1 @(cur == "all" ? "active" : "")" asp-action="Index" asp-route-filter="all">All (@ViewBag.AllCount)</a></li>
+    <li class="nav-item"><a class="nav-link py-1 @(cur == "unread" ? "active" : "")" asp-action="Index" asp-route-filter="unread">Unread (@ViewBag.Unread)</a></li>
+    <li class="nav-item"><a class="nav-link py-1 @(cur == "read" ? "active" : "")" asp-action="Index" asp-route-filter="read">Read</a></li>
+</ul>
+@foreach (var m in Model)
+{
+    <div class="card shadow-sm mb-3 @(m.IsRead ? "" : "border-primary")">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h2 class="h6 mb-1">@(m.IsRead ? "" : "● ")@m.Subject</h2>
+                <span class="text-muted small">@m.CreatedAt.ToLocalTime().ToString("g")</span>
+            </div>
+            <div class="small mb-2">From <strong>@m.Name</strong> &lt;<a href="mailto:@m.Email">@m.Email</a>&gt; @(m.UserId != null ? $"(account #{m.UserId})" : "(visitor)")</div>
+            <p style="white-space:pre-wrap" class="mb-2">@m.Message</p>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-primary btn-sm" href="mailto:@m.Email?subject=Re: @Uri.EscapeDataString(m.Subject)">Reply by e-mail</a>
+                <form asp-action="SetRead" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@m.Id" /><input type="hidden" name="isRead" value="@((!m.IsRead).ToString().ToLower())" /><input type="hidden" name="returnUrl" value="@ret" />
+                    <button class="btn btn-outline-secondary btn-sm">@(m.IsRead ? "Mark as unread" : "Mark as read")</button>
+                </form>
+                <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this message?');">
+                    <input type="hidden" name="id" value="@m.Id" /><input type="hidden" name="returnUrl" value="@ret" />
+                    <button class="btn btn-outline-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+@if (Model.Count == 0) { <div class="card card-body text-center text-muted">No messages.</div> }

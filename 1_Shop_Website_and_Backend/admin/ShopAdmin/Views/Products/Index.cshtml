@@ -1,0 +1,67 @@
+@model List<ProductDto>
+@{
+    ViewData["Title"] = "Products";
+    string ret = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Products <span class="text-muted fs-6">(@Model.Count of @ViewBag.Total)</span></h1>
+    <a class="btn btn-primary" asp-action="Create">+ Add product</a>
+</div>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label small mb-0">Search</label><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Name or description" /></div>
+        <div class="col-md-3"><label class="form-label small mb-0">Category</label>
+            <select name="categoryId" class="form-select" asp-items="(List<SelectListItem>)ViewBag.Categories">
+            </select></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Status</label>
+            <select name="status" class="form-select">
+                <option value="all" selected="@(ViewBag.Status == "all")">All</option>
+                <option value="active" selected="@(ViewBag.Status == "active")">Active</option>
+                <option value="inactive" selected="@(ViewBag.Status == "inactive")">Hidden</option>
+            </select></div>
+        <div class="col-md-2 form-check ms-2"><input type="checkbox" class="form-check-input" id="ls" name="lowStock" value="true" checked="@((bool)ViewBag.LowStock)" /><label class="form-check-label" for="ls">Low stock only</label></div>
+        <div class="col-auto"><button class="btn btn-dark">Filter</button> <a class="btn btn-link" asp-action="Index">Reset</a></div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Name</th><th>Category</th><th class="text-end">Price</th><th style="width:170px">Stock</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr class="@(p.Status != "Active" ? "table-secondary" : "")">
+                <td>@if (p.ImageUrl != null) { <img src="@Helpers.ImageSrc(p.ImageUrl)" alt="" class="thumb me-2" loading="lazy" /> } else { <span class="thumb thumb-empty me-2" title="No picture"></span> }<a asp-action="Edit" asp-route-id="@p.Id" class="fw-semibold text-decoration-none">@p.Name</a>
+                    @if (p.Type != "Physical") { <span class="badge text-bg-light border">@p.Type</span> }</td>
+                <td>@p.Category</td>
+                <td class="text-end">@p.Price.ToString("C")</td>
+                <td>
+                    <form asp-action="Quick" method="post" class="d-flex gap-1">
+                        <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="returnUrl" value="@ret" />
+                        <input type="number" name="stock" min="0" value="@p.Stock" class="form-control form-control-sm @(p.Stock <= p.MinStock ? "border-warning" : "")" style="width:80px" aria-label="Stock of @p.Name" />
+                        <button class="btn btn-outline-secondary btn-sm">Set</button>
+                    </form>
+                    @if (p.Stock <= p.MinStock) { <div class="small text-warning">at/below min (@p.MinStock)</div> }
+                </td>
+                <td><span class="badge text-bg-@Helpers.StatusBadge(p.Status)">@(p.Status == "Active" ? "Active" : "Hidden")</span></td>
+                <td class="text-end text-nowrap">
+                    <form asp-action="Quick" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="returnUrl" value="@ret" />
+                        <input type="hidden" name="status" value="@(p.Status == "Active" ? "Inactive" : "Active")" />
+                        <button class="btn btn-outline-secondary btn-sm">@(p.Status == "Active" ? "Hide" : "Show")</button>
+                    </form>
+                    <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete @(p.Name.Replace("'", "\\'"))? If it was ever ordered it will only be hidden.');">
+                        <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="returnUrl" value="@ret" />
+                        <button class="btn btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">No products match.</td></tr> }
+        </tbody>
+    </table>
+    </div>
+</div>

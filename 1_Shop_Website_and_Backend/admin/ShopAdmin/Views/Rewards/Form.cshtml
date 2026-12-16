@@ -1,0 +1,29 @@
+@model RewardForm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add reward" : "Edit reward";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="post" class="card card-body shadow-sm" style="max-width:640px">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+    <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="2" class="form-control"></textarea></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="PointsCost" class="form-label"></label><input asp-for="PointsCost" type="number" min="1" class="form-control" /><span asp-validation-for="PointsCost" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="RewardType" class="form-label"></label><select asp-for="RewardType" asp-items="(List<SelectListItem>)ViewBag.Types" class="form-select" id="rt"></select></div>
+        <div class="col-md-4 mb-3" id="valBox"><label asp-for="Value" class="form-label"></label><input asp-for="Value" type="number" step="0.01" min="0" class="form-control" /><span asp-validation-for="Value" class="text-danger small"></span></div>
+    </div>
+    <div class="mb-3" id="prodBox"><label asp-for="ProductId" class="form-label"></label><select asp-for="ProductId" asp-items="(List<SelectListItem>)ViewBag.Products" class="form-select"></select></div>
+    <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary">Save</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const rt = document.getElementById('rt');
+        function sync() {
+            document.getElementById('valBox').style.display = rt.value === 'Discount' ? '' : 'none';
+            document.getElementById('prodBox').style.display = rt.value === 'Product' ? '' : 'none';
+        }
+        rt.addEventListener('change', sync); sync();
+    </script>
+}
